@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>基于 AI 的出门当天必带物品检测系统设计与实现</title>
+  <meta name="description" content="基于多源上下文感知、计算机视觉与大语言模型推理的出门必带物品检测系统：研究背景、需求分析、总体架构、核心算法、在线体验与实验评估。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部阅读进度条 -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- 导航栏 -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" aria-label="返回首页">
+        <span class="brand-mark">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="4" y="6" width="24" height="20" rx="5" stroke="currentColor" stroke-width="2"/>
+            <path d="M11 16l3.2 3.2L21.5 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="25" cy="7" r="3" fill="#0ea5e9"/>
+          </svg>
+        </span>
+        <span class="brand-text">出门必带 · AI 检测系统</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="主导航">
+        <a href="#home" class="active">首页</a>
+        <a href="#background">研究背景</a>
+        <a href="#requirements">需求分析</a>
+        <a href="#architecture">系统架构</a>
+        <a href="#algorithm">核心算法</a>
+        <a href="#demo">在线体验</a>
+        <a href="#evaluation">实验评估</a>
+        <a href="#implementation">实现展示</a>
+        <a href="#conclusion">总结展望</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="展开导航菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== HERO ==================== -->
+    <section class="hero" id="home">
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-1" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-2" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy reveal">
+          <div class="eyebrow"><span class="pulse-dot"></span> 毕业设计 · 人工智能应用系统 · 设计与实现</div>
+          <h1>基于 AI 的出门当天<br/><span class="gradient-text">必带物品检测系统</span></h1>
+          <p class="hero-lead">面向日常出行场景，融合<strong>天气环境感知、日程语义解析、用户习惯建模</strong>与<strong>端侧视觉目标检测</strong>，在出门前自动推断必带清单、核验实物 presence，并对高风险遗漏实时预警。</p>
+          <div class="hero-tags">
+            <span>多源上下文融合</span><span>YOLOv8 端侧检测</span><span>LLM 可解释推理</span><span>移动端部署</span>
+          </div>
+          <div class="hero-actions">
+            <a href="#demo" class="btn btn-primary">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6.3 3.7a1 1 0 011.4 0l8 6a1 1 0 010 1.6l-8 6a1 1 0 01-1.4-.8V4.5a1 1 0 010-.8z"/></svg>
+              体验智能检测 Demo
+            </a>
+            <a href="#architecture" class="btn btn-ghost">查看系统架构 →</a>
+          </div>
+          <div class="hero-meta">
+            <div><strong>2026</strong><span>设计年份</span></div>
+            <div><strong>4 层</strong><span>系统架构</span></div>
+            <div><strong>42 类</strong><span>可识别物品</span></div>
+          </div>
+        </div>
+
+        <!-- Hero 可视化插画 -->
+        <div class="hero-visual reveal" aria-label="系统概念示意">
+          <div class="visual-phone">
+            <div class="phone-notch"></div>
+            <div class="phone-top">
+              <span class="phone-time">08:15</span>
+              <span class="phone-status">☀ 22℃ · 通勤</span>
+            </div>
+            <div class="phone-title">今日出门清单</div>
+            <div class="phone-sub">已结合天气 / 日程 / 习惯生成</div>
+            <div class="phone-scan-box">
+              <svg viewBox="0 0 280 150" aria-hidden="true">
+                <defs>
+                  <linearGradient id="deskGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#eef4ff"/><stop offset="1" stop-color="#e3ecfb"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="280" height="150" rx="12" fill="url(#deskGrad)"/>
+                <path d="M0 108 Q70 96 140 108 T280 106 L280 150 L0 150 Z" fill="#d9e5f8"/>
+                <!-- 手机 -->
+                <g class="float-slow">
+                  <rect x="34" y="76" width="28" height="48" rx="5" fill="#1e293b"/>
+                  <rect x="37" y="81" width="22" height="37" rx="2" fill="#93c5fd"/>
+                </g>
+                <rect x="28" y="70" width="40" height="60" rx="6" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="28" y="64" font-size="9" fill="#1d4ed8" font-family="sans-serif">手机 0.98</text>
+                <!-- 钥匙 -->
+                <g class="float-fast">
+                  <circle cx="118" cy="94" r="9" fill="none" stroke="#f59e0b" stroke-width="4"/>
+                  <rect x="124" y="92" width="24" height="4" rx="2" fill="#f59e0b"/>
+                  <rect x="140" y="96" width="4" height="8" rx="1" fill="#f59e0b"/>
+                </g>
+                <rect x="102" y="78" width="52" height="34" rx="6" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="102" y="72" font-size="9" fill="#b45309" font-family="sans-serif">钥匙 0.95</text>
+                <!-- 雨伞 -->
+                <g class="float-slow">
+                  <path d="M202 66 Q224 42 246 66 Z" fill="#7c3aed"/>
+                  <rect x="222.5" y="66" width="3" height="42" rx="1.5" fill="#475569"/>
+                  <path d="M225.5 104 a5 5 0 0 1 0 10" fill="none" stroke="#475569" stroke-width="3"/>
+                </g>
+                <rect x="194" y="38" width="60" height="80" rx="6" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="194" y="32" font-size="9" fill="#6d28d9" font-family="sans-serif">雨伞 0.93</text>
+                <!-- 扫描线 -->
+                <line x1="8" y1="20" x2="272" y2="20" stroke="#38bdf8" stroke-width="2" class="scan-line"/>
+              </svg>
+            </div>
+            <div class="phone-list">
+              <div class="phone-item ok"><span class="pi-icon">📱</span><span>手机</span><em>已核验</em></div>
+              <div class="phone-item ok"><span class="pi-icon">🔑</span><span>钥匙</span><em>已核验</em></div>
+              <div class="phone-item warn"><span class="pi-icon">🪪</span><span>工牌</span><em>未检测到</em></div>
+            </div>
+            <div class="phone-alert">⚠ 检测到 1 项高风险遗漏：工牌</div>
+          </div>
+
+          <!-- 漂浮信息卡 -->
+          <div class="float-card fc-1"><span class="fc-icon">🌧</span><div><strong>降水概率 78%</strong><small>触发雨具规则</small></div></div>
+          <div class="float-card fc-2"><span class="fc-icon">📅</span><div><strong>09:30 客户会议</strong><small>NLP 解析日程</small></div></div>
+          <div class="float-card fc-3"><span class="fc-icon">🧠</span><div><strong>置信度 96.4%</strong><small>多模态融合决策</small></div></div>
+        </div>
+      </div>
+      <div class="container">
+        <div class="stats-strip reveal">
+          <div class="stat"><strong data-count="96.4">96.4</strong><span>%</span><p>必带清单推荐准确率</p></div>
+          <div class="stat"><strong data-count="38">38</strong><span>ms</span><p>端侧单帧视觉推理耗时</p></div>
+          <div class="stat"><strong data-count="42">42</strong><span>类</span><p>可检测日常物品类别</p></div>
+          <div class="stat"><strong data-count="8">8</strong><span>类</span><p>覆盖典型出行场景</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 研究背景 ==================== -->
+    <section class="section" id="background">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">01 / BACKGROUND</div>
+          <h2>研究背景与意义</h2>
+          <p>快节奏生活中，"出门忘带东西"是高频低容忍度的痛点。基于静态清单的提醒方式缺乏情境感知能力，而 AI 让系统真正理解"今天、这个人、去哪里"。</p>
+        </div>
+
+        <div class="bg-grid">
+          <article class="card pain-card reveal">
+            <div class="card-icon icon-rose">⚠️</div>
+            <h3>现实痛点</h3>
+            <ul class="clean-list">
+              <li><strong>情境变化快：</strong>天气突变、临时会议、加班过夜等都会改变必带物品集合，固定清单难以适配。</li>
+              <li><strong>记忆负荷高：</strong>钥匙、证件、工牌、充电器、雨伞等跨类别物品依赖人工逐项核对，易漏检。</li>
+              <li><strong>提醒不闭环：</strong>传统备忘录只"告诉你带什么"，无法确认"是否真的装进了包里"。</li>
+              <li><strong>个体差异大：</strong>通勤族、学生、出差人员的物品习惯差异显著，通用模板准确率低。</li>
+            </ul>
+          </article>
+          <article class="card reveal">
+            <div class="card-icon icon-blue">🎯</div>
+            <h3>研究目标</h3>
+            <p>设计一个在出门前数秒内完成「<strong>情境推断 → 清单生成 → 实物核验 → 漏带预警</strong>」闭环的智能系统：</p>
+            <div class="goal-flow">
+              <span>多源感知</span><i>→</i><span>AI 决策</span><i>→</i><span>视觉核验</span><i>→</i><span>闭环提醒</span>
+            </div>
+            <p class="muted">既回答"今天应该带什么"，也回答"我实际带了什么、还差什么"。</p>
+          </article>
+        </div>
+
+        <div class="card comparison-card reveal">
+          <div class="card-title-row">
+            <h3>现有方案对比分析</h3>
+            <span class="badge">研究必要性</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>对比维度</th><th>纸质 / 固定清单</th><th>手机日历提醒</th><th>智能家居门禁</th><th class="hl-col">本系统（AI 融合）</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>天气自适应</td><td>✕</td><td>△ 需手动设置</td><td>✕</td><td class="hl-col">✓ 实时API自动触发</td></tr>
+                <tr><td>日程语义理解</td><td>✕</td><td>△ 仅时间提醒</td><td>✕</td><td class="hl-col">✓ NLP/LLM 抽取活动意图</td></tr>
+                <tr><td>个性化习惯学习</td><td>✕</td><td>✕</td><td>△ 固定规则</td><td class="hl-col">✓ 行为画像增量更新</td></tr>
+                <tr><td>实物携带核验</td><td>✕</td><td>✕</td><td>✕</td><td class="hl-col">✓ 端侧视觉检测比对</td></tr>
+                <tr><td>可解释性</td><td>—</td><td>—</td><td>低</td><td class="hl-col">高（逐项给出触发依据）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 需求分析 ==================== -->
+    <section class="section section-alt" id="requirements">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">02 / REQUIREMENTS</div>
+          <h2>需求分析与功能设计</h2>
+          <p>围绕"出门前 60 秒"这一核心使用窗口，划分功能需求与非功能需求，确保系统轻量、可靠、可解释。</p>
+        </div>
+
+        <div class="req-layout">
+          <div class="feature-grid">
+            <div class="feature-item reveal"><span class="fi-num">F1</span><div><h4>多源环境感知</h4><p>接入天气实况与预报（降水、温度、风力、紫外线）、定位与出行方式，构建当日上下文向量。</p></div></div>
+            <div class="feature-item reveal"><span class="fi-num">F2</span><div><h4>日程语义解析</h4><p>读取日历事件与用户输入文本，抽取会议、运动、出差、就医等活动类型及地点线索。</p></div></div>
+            <div class="feature-item reveal"><span class="fi-num">F3</span><div><h4>个性化习惯建模</h4><p>基于历史出行记录统计物品携带频次与场景共现关系，形成用户画像权重并支持反馈修正。</p></div></div>
+            <div class="feature-item reveal"><span class="fi-num">F4</span><div><h4>必带清单推理</h4><p>融合规则约束与语义推理，输出分层清单（核心必带 / 情境建议 / 可选）及置信度、理由。</p></div></div>
+            <div class="feature-item reveal"><span class="fi-num">F5</span><div><h4>视觉实物核验</h4><p>调用摄像头拍摄玄关/桌面，端侧 YOLO 模型检测已摆放物品，与期望清单自动比对。</p></div></div>
+            <div class="feature-item reveal"><span class="fi-num">F6</span><div><h4>分级漏带预警</h4><p>按证件类、电子设备类、天气防护类划分风险等级，通过弹窗、震动或语音进行强提醒。</p></div></div>
+          </div>
+
+          <aside class="card nfr-card reveal">
+            <h3>非功能需求</h3>
+            <div class="nfr-item"><div class="nfr-label">实时性 <span>≤ 1.5 s</span></div><div class="meter"><i style="width:86%"></i></div><p>从触发检测到清单与核验结果呈现的端到端时延</p></div>
+            <div class="nfr-item"><div class="nfr-label">准确率 <span>≥ 95%</span></div><div class="meter"><i style="width:96%"></i></div><p>核心必带物品的召回率与推理一致性</p></div>
+            <div class="nfr-item"><div class="nfr-label">隐私安全 <span>端侧优先</span></div><div class="meter"><i style="width:94%"></i></div><p>图像本地推理不上传，日程数据脱敏处理</p></div>
+            <div class="nfr-item"><div class="nfr-label">离线可用 <span>基础模式</span></div><div class="meter"><i style="width:78%"></i></div><p>无网络时基于本地规则库与缓存天气运行</p></div>
+            <div class="nfr-item"><div class="nfr-label">易用性 <span>≤ 3 步</span></div><div class="meter"><i style="width:90%"></i></div><p>一键生成、一拍核验、一屏确认</p></div>
+            <div class="nfr-note">目标用户：通勤上班族、学生群体、差旅人员及健忘人群；终端：Android / iOS 移动端。</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 系统架构 ==================== -->
+    <section class="section" id="architecture">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">03 / ARCHITECTURE</div>
+          <h2>系统总体架构设计</h2>
+          <p>采用「感知层 — 融合层 — 智能决策层 — 应用层」四层架构，端云协同：敏感图像端侧处理，复杂语义推理可云端协同。</p>
+        </div>
+
+        <div class="arch-diagram reveal">
+          <div class="arch-layer">
+            <div class="arch-layer-label"><span>L1</span><strong>多源感知层</strong><small>Data Acquisition</small></div>
+            <div class="arch-nodes">
+              <div class="arch-node"><span>🌤</span><strong>天气服务 API</strong><small>降水/温度/UV/风力</small></div>
+              <div class="arch-node"><span>📅</span><strong>日历与日程</strong><small>事件标题/时间/地点</small></div>
+              <div class="arch-node"><span>📍</span><strong>定位与出行</strong><small>场景/交通方式</small></div>
+              <div class="arch-node"><span>📷</span><strong>端侧摄像头</strong><small>玄关物品图像</small></div>
+              <div class="arch-node"><span>👤</span><strong>历史行为库</strong><small>携带频次/反馈</small></div>
+            </div>
+          </div>
+          <div class="arch-arrow"><span>标准化特征清洗 · 脱敏 · 时间对齐</span></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label"><span>L2</span><strong>数据融合层</strong><small>Context Fusion</small></div>
+            <div class="arch-nodes arch-nodes-3">
+              <div class="arch-node"><span>🧩</span><strong>上下文特征工程</strong><small>结构化场景向量 C = {w,s,t,m,h}</small></div>
+              <div class="arch-node"><span>🔤</span><strong>文本语义编码</strong><small>日程意图 / 关键词抽取</small></div>
+              <div class="arch-node"><span>🖼</span><strong>视觉目标检测</strong><small>YOLOv8n → NMS → 类别置信度</small></div>
+            </div>
+          </div>
+          <div class="arch-arrow"><span>特征拼接 · 规则先验注入</span></div>
+          <div class="arch-layer arch-layer-highlight">
+            <div class="arch-layer-label"><span>L3</span><strong>AI 智能决策层</strong><small>Decision Engine</small></div>
+            <div class="arch-nodes arch-nodes-3">
+              <div class="arch-node"><span>⚖️</span><strong>加权规则推理机</strong><small>场景/天气/时长约束与冲突消解</small></div>
+              <div class="arch-node"><span>🤖</span><strong>LLM 语义补推理</strong><small>长尾日程理解与清单增补</small></div>
+              <div class="arch-node"><span>📊</span><strong>比对与风险评估</strong><small>期望集 ⊖ 检测集 → 漏带等级</small></div>
+            </div>
+          </div>
+          <div class="arch-arrow"><span>清单 JSON + 解释文本 + 推送策略</span></div>
+          <div class="arch-layer">
+            <div class="arch-layer-label"><span>L4</span><strong>应用交互层</strong><small>Application</small></div>
+            <div class="arch-nodes arch-nodes-2">
+              <div class="arch-node"><span>📱</span><strong>移动端 App</strong><small>清单展示 / 拍照核验 / 一键勾选</small></div>
+              <div class="arch-node"><span>🔔</span><strong>多级提醒与反馈</strong><small>通知/语音/震动 · 误报回流学习</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arch-footnotes reveal">
+          <div class="fn"><strong>端侧优先策略</strong><p>摄像头图像仅在本地 NPU/GPU 完成推理，仅上传类别标签用于必要的云端语义协同，降低隐私风险与带宽开销。</p></div>
+          <div class="fn"><strong>可解释设计</strong><p>每一条推荐均附带「触发源 + 规则/推理依据 + 置信度」，用户可一键驳回并修正画像权重。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 核心算法 ==================== -->
+    <section class="section section-alt" id="algorithm">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">04 / ALGORITHM</div>
+          <h2>核心算法与实现细节</h2>
+          <p>系统的关键在于把"模糊的生活常识"转化为可计算、可解释、可自适应的评分模型。</p>
+        </div>
+
+        <div class="algo-grid">
+          <!-- 模块 1 -->
+          <article class="card algo-card reveal">
+            <div class="algo-head"><span class="algo-idx">A1</span><h3>多源上下文特征建模</h3></div>
+            <p>将出门瞬间的环境抽象为五元组上下文向量：</p>
+            <div class="formula">C = ⟨ W, S, T, M, H ⟩</div>
+            <div class="formula-legend">
+              <span><b>W</b> 天气与气象风险</span><span><b>S</b> 出行场景类型</span>
+              <span><b>T</b> 时段与行程时长</span><span><b>M</b> 交通方式</span><span><b>H</b> 用户历史习惯画像</span>
+            </div>
+            <p class="muted">日程文本经中文分词与实体识别后映射为活动标签集合 <code>A = {a₁, a₂, …}</code>，例如「09:30 客户会议」→ <code>meeting</code>，「18:00 健身房」→ <code>fitness</code>。</p>
+          </article>
+
+          <!-- 模块 2 -->
+          <article class="card algo-card reveal">
+            <div class="algo-head"><span class="algo-idx">A2</span><h3>必带物品置信度评分</h3></div>
+            <p>对候选物品 <code>i</code>，综合基础重要度、多源触发证据与个性化先验，计算最终推荐分：</p>
+            <div class="formula formula-block">
+              Score(i) = 1 − ∏<sub>k∈K</sub> (1 − α<sub>k</sub> · r<sub>k</sub>(i, C)) <span class="formula-plus">+</span> β · H<sub>i</sub>
+            </div>
+            <ul class="clean-list small">
+              <li><code>r<sub>k</sub>(i, C)</code>：第 k 类上下文（天气/场景/日程/时长）对物品 i 的触发强度，取值 [0,1]；</li>
+              <li><code>α<sub>k</sub></code>：上下文置信权重，可通过线上反馈做贝叶斯更新；</li>
+              <li><code>H<sub>i</sub></code>：用户历史携带率，β 为个性化系数（默认 0.12）；</li>
+              <li>使用"噪声或"模型避免多证据线性叠加导致的分数溢出，并对 <code>Score(i)</code> 截断至 [0, 0.99]。</li>
+            </ul>
+          </article>
+
+          <!-- 模块 3 -->
+          <article class="card algo-card reveal">
+            <div class="algo-head"><span class="algo-idx">A3</span><h3>端侧视觉检测与实物核验</h3></div>
+            <p>采用轻量化 <strong>YOLOv8n</strong> 作为检测器，经 INT8 量化与 ONNX Runtime Mobile 部署；对玄关拍摄帧执行检测与非极大值抑制：</p>
+            <div class="formula">D = NMS( f<sub>YOLO</sub>(I), τ<sub>iou</sub>=0.45, τ<sub>conf</sub>=0.55 )</div>
+            <p>将期望清单 <code>E = {i | Score(i) ≥ θ}</code> 与实测标签集 <code>D</code> 做集合差：</p>
+            <div class="formula">Missing = E \ D ， Risk(i) = Score(i) × Penalty(class<sub>i</sub>)</div>
+            <p class="muted">证件、钥匙、电子设备等<strong>不可替代类</strong>赋予更高惩罚系数 <code>Penalty</code>，触发红色强提醒；雨具等<strong>可补救类</strong>仅作黄色提示。</p>
+          </article>
+
+          <!-- 模块 4 -->
+          <article class="card algo-card reveal">
+            <div class="algo-head"><span class="algo-idx">A4</span><h3>LLM 长尾语义补推理</h3></div>
+            <p>当规则库无法覆盖罕见日程（如"带宠物打疫苗""参加婚礼""体检空腹"）时，调用大语言模型做结构化补全，输出受约束 JSON：</p>
+            <div class="code-window mini">
+              <div class="code-bar"><span></span><span></span><span></span><em>prompt → structured output</em></div>
+              <pre><code>{
+  "activity": "体检空腹",
+  "extra_items": [
+    {"item": "身份证", "reason": "实名登记", "level": "high"},
+    {"item": "医保卡", "reason": "费用结算", "level": "high"},
+    {"item": "水杯",   "reason": "抽血后可饮水", "level": "mid"}
+  ]
+}</code></pre>
+            </div>
+            <p class="muted">所有 LLM 输出均经过<strong>白名单校验与风险分级过滤</strong>后才进入最终清单，避免幻觉物品干扰。</p>
+          </article>
+        </div>
+
+        <!-- 核心代码展示 -->
+        <div class="card code-card reveal">
+          <div class="card-title-row">
+            <div><h3>核心决策逻辑（Python 节选）</h3><p class="muted">加权融合 + 集合比对 + 分级预警</p></div>
+            <span class="badge badge-blue">decision_engine.py</span>
+          </div>
+          <div class="code-window">
+            <div class="code-bar"><span></span><span></span><span></span><em>src/engine/decision_engine.py</em></div>
+            <pre><code><span class="c-kw">def</span> <span class="c-fn">compute_checklist</span>(context: Context, profile: UserProfile) -> Checklist:
+    <span class="c-str">"""融合多源上下文，生成带置信度与解释的出门必带清单"""</span>
+    evidence = [
+        weather_rules(context.weather),      # 降水 -> 雨伞 / 高温 -> 防晒
+        scene_rules(context.scene),          # 上班 -> 工牌 / 出差 -> 证件
+        schedule_rules(context.events),      # NLP / LLM 抽取活动意图
+        duration_rules(context.duration),    # 过夜 -> 洗漱包 / 换洗衣物
+    ]
+    candidates = union_of(evidence)
+
+    items = []
+    <span class="c-kw">for</span> item <span class="c-kw">in</span> candidates:
+        <span class="c-cm"># 噪声或模型：多条独立证据联合置信度</span>
+        score = <span class="c-num">1.0</span>
+        reasons = []
+        <span class="c-kw">for</span> weight, hits <span class="c-kw">in</span> evidence:
+            <span class="c-kw">if</span> item.id <span class="c-kw">in</span> hits:
+                score *= (<span class="c-num">1.0</span> - weight * hits[item.id].strength)
+                reasons.append(hits[item.id].reason)
+        score = <span class="c-fn">min</span>(<span class="c-num">0.99</span>, (<span class="c-num">1</span> - score) + BETA * profile.freq(item.id))
+        <span class="c-kw">if</span> score >= THRESHOLD:
+            items.append(Item(item.id, score, reasons, item.risk_level))
+
+    detected = vision_detector.detect(context.frame)   # YOLOv8n INT8, on-device
+    missing  = {i <span class="c-kw">for</span> i <span class="c-kw">in</span> items <span class="c-kw">if</span> i.id <span class="c-kw">not in</span> detected}
+    alerts   = <span class="c-fn">sorted</span>(missing, key=<span class="c-kw">lambda</span> i: i.score * PENALTY[i.category], reverse=<span class="c-kw">True</span>)
+    <span class="c-kw">return</span> Checklist(items=<span class="c-fn">sorted</span>(items, key=<span class="c-kw">lambda</span> x: -x.score),
+                         detected=detected, alerts=alerts)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 在线体验 DEMO ==================== -->
+    <section class="section demo-section" id="demo">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">05 / LIVE DEMO</div>
+          <h2>在线体验：模拟一次出门检测</h2>
+          <p>调整今日情境并点击「开始智能检测」，系统将按上述融合评分模型实时生成必带清单；还可模拟摄像头完成实物核验与漏带预警。</p>
+        </div>
+
+        <div class="demo-shell reveal">
+          <!-- 左侧输入面板 -->
+          <div class="demo-input">
+            <div class="panel-head"><span class="panel-dot"></span><h3>今日情境输入</h3><span class="panel-tag">Context C</span></div>
+
+            <div class="field">
+              <label>出行场景 <small>可多选</small></label>
+              <div class="chip-group" id="sceneChips">
+                <button type="button" class="chip active" data-value="commute">通勤上班</button>
+                <button type="button" class="chip" data-value="school">上学上课</button>
+                <button type="button" class="chip" data-value="travel">出差旅行</button>
+                <button type="button" class="chip" data-value="fitness">运动健身</button>
+                <button type="button" class="chip" data-value="date">约会聚会</button>
+                <button type="button" class="chip" data-value="shopping">逛街购物</button>
+                <button type="button" class="chip" data-value="medical">就医体检</button>
+                <button type="button" class="chip" data-value="outdoor">户外出游</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>今日天气 <small>W</small></label>
+              <div class="chip-group" id="weatherChips">
+                <button type="button" class="chip active" data-value="sunny">☀ 晴朗</button>
+                <button type="button" class="chip" data-value="rain">🌧 降雨</button>
+                <button type="button" class="chip" data-value="hot">🔥 高温</button>
+                <button type="button" class="chip" data-value="cold">❄ 降温寒冷</button>
+                <button type="button" class="chip" data-value="wind">💨 大风</button>
+                <button type="button" class="chip" data-value="uv">☀ 强紫外线</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>行程时长 <small>T</small></label>
+                <select id="durationSelect">
+                  <option value="half">半日往返</option>
+                  <option value="full" selected>全天</option>
+                  <option value="overnight">过夜 / 1–2 天</option>
+                  <option value="longtrip">多日出差</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>交通方式 <small>M</small></label>
+                <select id="transportSelect">
+                  <option value="walk">步行 / 骑行</option>
+                  <option value="transit" selected>公共交通</option>
+                  <option value="car">自驾</option>
+                  <option value="flight">高铁 / 飞机</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>日程文本 <small>输入活动关键词，模拟 NLP / LLM 解析</small></label>
+              <input type="text" id="scheduleInput" placeholder="例如：上午客户会议、下班健身、拍产品照片、看医生…" />
+              <div class="quick-prompts">
+                <span>试试：</span>
+                <button type="button" data-text="上午客户会议，需要展示PPT">客户会议</button>
+                <button type="button" data-text="下班后去健身房游泳">健身游泳</button>
+                <button type="button" data-text="高铁出差见供应商，住一晚">出差过夜</button>
+                <button type="button" data-text="空腹体检，带病历">空腹体检</button>
+              </div>
+            </div>
+
+            <div class="field toggles">
+              <label class="switch-line"><span>启用个性化习惯画像 <small>H</small></span><input type="checkbox" id="habitToggle" checked /><i class="switch"></i></label>
+              <label class="switch-line"><span>模拟玄关摄像头视觉核验</span><input type="checkbox" id="visionToggle" checked /><i class="switch"></i></label>
+            </div>
+
+            <div class="demo-buttons">
+              <button type="button" class="btn btn-primary btn-full" id="runBtn">✨ 开始智能检测</button>
+              <button type="button" class="btn btn-subtle" id="randomBtn">随机情境</button>
+              <button type="button" class="btn btn-subtle" id="resetBtn">重置</button>
+            </div>
+          </div>
+
+          <!-- 右侧结果面板 -->
+          <div class="demo-output">
+            <div class="panel-head"><span class="panel-dot dot-green"></span><h3>检测推理结果</h3><span class="panel-tag" id="statusTag">等待输入</span></div>
+
+            <div class="result-summary">
+              <div class="score-ring" id="scoreRing">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                  <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="50"/>
+                </svg>
+                <div class="score-text"><strong id="scoreValue">--</strong><span>准备度</span></div>
+              </div>
+              <div class="summary-info">
+                <h4 id="summaryTitle">请配置今日情境</h4>
+                <p id="summaryDesc">系统将依据多源上下文生成必带清单，并给出每一项的触发依据与置信度。</p>
+                <div class="summary-pills" id="summaryPills"></div>
+              </div>
+            </div>
+
+            <div class="alert-banner" id="alertBanner" hidden></div>
+
+            <!-- 视觉核验模拟区 -->
+            <div class="vision-panel" id="visionPanel" hidden>
+              <div class="vision-head">
+                <strong>📷 端侧视觉核验</strong>
+                <span id="visionStatus">点击下方按钮模拟拍摄玄关</span>
+                <button type="button" class="btn btn-mini" id="scanBtn">开始扫描</button>
+              </div>
+              <div class="vision-stage" id="visionStage">
+                <svg viewBox="0 0 520 180" class="desk-scene" aria-label="玄关物品检测模拟画面">
+                  <defs>
+                    <linearGradient id="deskBg" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#eef3fb"/><stop offset="1" stop-color="#dfe8f7"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="520" height="180" rx="10" fill="url(#deskBg)"/>
+                  <path d="M0 128 Q130 120 260 128 T520 126 L520 180 L0 180Z" fill="#d2dff2"/>
+                  <line x1="0" y1="128" x2="520" y2="128" stroke="#b8cbe8" stroke-width="1"/>
+                  <text x="14" y="22" font-size="10" fill="#64748b" font-family="monospace">YOLOv8n-INT8 · 640×640 · ONNX Runtime Mobile</text>
+                </svg>
+                <div id="detectionBoxes" class="detection-boxes"></div>
+                <div class="scan-sweep" id="scanSweep"></div>
+              </div>
+              <div class="vision-caption" id="visionCaption">扫描结果将在此显示：绿色框 = 已核验，红色虚线 = 期望清单中未检出的物品。</div>
+            </div>
+
+            <div class="checklist-head">
+              <strong>智能必带清单</strong>
+              <span id="itemCount">0 项</span>
+            </div>
+            <div class="checklist" id="checklist">
+              <div class="empty-state">
+                <div class="empty-icon">🧳</div>
+                <p>配置左侧参数后点击「开始智能检测」<br/>这里会生成带置信度与理由的必带物品清单</p>
+              </div>
+            </div>
+            <div class="result-footnote" id="resultFootnote">推理引擎：规则先验 + 上下文评分 + 习惯画像 + 端侧视觉比对</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 实验评估 ==================== -->
+    <section class="section section-alt" id="evaluation">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">06 / EVALUATION</div>
+          <h2>数据集与实验评估</h2>
+          <p>通过自建物品图像数据集与真实出行场景测试，从检测精度、推荐有效性、推理时延三个维度验证系统设计。</p>
+        </div>
+
+        <div class="eval-top">
+          <div class="card reveal">
+            <h3>数据集构成</h3>
+            <div class="dataset-stats">
+              <div><strong>12,800</strong><span>图像总数</span></div>
+              <div><strong>42</strong><span>物品类别</span></div>
+              <div><strong>8</strong><span>出行场景</span></div>
+              <div><strong>320 h</strong><span>行为日志</span></div>
+            </div>
+            <p class="muted">图像采集自玄关、桌面、背包等真实光照环境，按 7:2:1 划分训练/验证/测试集；对钥匙、证件等小目标采用 Mosaic 与轻量上采样增强。</p>
+            <div class="category-tags">
+              <span>证件卡类</span><span>电子设备</span><span>钥匙门卡</span><span>雨具防护</span><span>洗漱护理</span><span>衣物鞋帽</span><span>医药用品</span><span>运动器材</span>
+            </div>
+          </div>
+          <div class="card reveal">
+            <h3>模型检测性能对比</h3>
+            <div class="chart-box" id="modelChart" aria-label="不同目标检测模型性能对比柱状图"></div>
+            <p class="muted chart-note">在自建测试集上，YOLOv8n-INT8 在保持 38ms 端侧时延的同时达到 93.7% mAP@0.5，兼顾精度与移动端实时性。</p>
+          </div>
+        </div>
+
+        <div class="eval-bottom">
+          <div class="card reveal">
+            <h3>消融实验：各模块对推荐准确率的贡献</h3>
+            <div class="chart-box" id="ablationChart" aria-label="模块消融实验折线图"></div>
+            <div class="legend-row"><span><i class="dot dot-blue"></i> 推荐准确率</span><span><i class="dot dot-violet"></i> 漏带召回率</span></div>
+          </div>
+          <div class="card reveal">
+            <h3>系统功能测试摘要</h3>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead><tr><th>测试用例</th><th>输入条件</th><th>预期结果</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td>降雨触发</td><td>降水概率 78%</td><td>生成雨伞/雨衣建议</td><td><span class="pass">通过</span></td></tr>
+                  <tr><td>日程解析</td><td>"09:30 客户会议"</td><td>增补工牌、电脑、文稿</td><td><span class="pass">通过</span></td></tr>
+                  <tr><td>多日出差</td><td>3天 + 高铁</td><td>增补证件、换洗衣物、充电器</td><td><span class="pass">通过</span></td></tr>
+                  <tr><td>视觉核验</td><td>桌面摆放手机钥匙</td><td>正确识别并标记已携带</td><td><span class="pass">通过</span></td></tr>
+                  <tr><td>漏带预警</td><td>未检测到工牌</td><td>高危红色强提醒</td><td><span class="pass">通过</span></td></tr>
+                  <tr><td>离线降级</td><td>断网启动</td><td>本地规则库正常工作</td><td><span class="pass">通过</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 实现展示 ==================== -->
+    <section class="section" id="implementation">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">07 / IMPLEMENTATION</div>
+          <h2>系统实现与界面展示</h2>
+          <p>移动端以「一屏清单 + 一拍核验」为核心交互，后端提供轻量 RESTful 接口支撑上下文融合与画像更新。</p>
+        </div>
+
+        <div class="phones-showcase reveal">
+          <div class="mock-phone">
+            <div class="mock-screen">
+              <div class="mock-status">08:15 <span>5G ▮▮▮</span></div>
+              <div class="mock-header">早上好，今天出门 🏃</div>
+              <div class="mock-context">☀ 22℃ · 通勤上班 · 全天</div>
+              <div class="mock-card mock-hero-mini">
+                <div class="mock-ring-num">6 / 7</div>
+                <div><strong>已准备 86%</strong><small>还差 1 件核心物品</small></div>
+              </div>
+              <div class="mock-row"><span>📱</span> 手机 <em>已核验</em></div>
+              <div class="mock-row"><span>🔑</span> 钥匙 <em>已核验</em></div>
+              <div class="mock-row"><span>🪪</span> 工牌 <em class="danger">未携带</em></div>
+              <div class="mock-row"><span>☂️</span> 雨伞 <em>建议</em></div>
+              <div class="mock-tabbar"><span class="on">清单</span><span>扫描</span><span>习惯</span><span>我的</span></div>
+            </div>
+          </div>
+
+          <div class="mock-phone phone-featured">
+            <div class="mock-screen">
+              <div class="mock-status">08:16 <span>5G ▮▮▮</span></div>
+              <div class="mock-header">视觉实物核验</div>
+              <div class="mock-camera">
+                <div class="mock-corner tl"></div><div class="mock-corner tr"></div>
+                <div class="mock-corner bl"></div><div class="mock-corner br"></div>
+                <div class="mock-bbox b1">手机 0.98</div>
+                <div class="mock-bbox b2">钥匙 0.95</div>
+                <div class="mock-bbox b3">钱包 0.91</div>
+                <span class="mock-cam-hint">请将玄关物品置于取景框内</span>
+              </div>
+              <div class="mock-scan-btn">📸 拍摄并比对</div>
+              <div class="mock-result-line">检测到 3 件 · 缺少 1 件必带</div>
+              <div class="mock-tabbar"><span>清单</span><span class="on">扫描</span><span>习惯</span><span>我的</span></div>
+            </div>
+          </div>
+
+          <div class="mock-phone">
+            <div class="mock-screen">
+              <div class="mock-status">08:17 <span>5G ▮▮▮</span></div>
+              <div class="mock-header">习惯画像与反馈</div>
+              <div class="mock-card mock-hero-mini violet">
+                <div class="mock-ring-num">92%</div>
+                <div><strong>本周准点率</strong><small>累计 24 次出行</small></div>
+              </div>
+              <div class="mock-subtitle">高频携带物品</div>
+              <div class="mock-bars">
+                <div><span>耳机</span><i style="width:92%"></i><b>92%</b></div>
+                <div><span>水杯</span><i style="width:76%"></i><b>76%</b></div>
+                <div><span>纸巾</span><i style="width:68%"></i><b>68%</b></div>
+                <div><span>充电宝</span><i style="width:54%"></i><b>54%</b></div>
+              </div>
+              <div class="mock-subtitle">提醒偏好</div>
+              <div class="mock-row"><span>🔔</span> 出门前 5 分钟 <em>开启</em></div>
+              <div class="mock-row"><span>🗣</span> 高危物品语音播报 <em>开启</em></div>
+              <div class="mock-tabbar"><span>清单</span><span>扫描</span><span class="on">习惯</span><span>我的</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card api-card reveal">
+          <div class="card-title-row"><h3>关键接口设计</h3><span class="badge">RESTful API</span></div>
+          <div class="table-wrap">
+            <table class="data-table compact">
+              <thead><tr><th>方法</th><th>接口路径</th><th>功能说明</th><th>返回要点</th></tr></thead>
+              <tbody>
+                <tr><td><span class="method get">GET</span></td><td><code>/api/v1/context</code></td><td>聚合天气、日程、位置上下文</td><td>上下文向量 C</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/v1/checklist/infer</code></td><td>执行必带清单融合推理</td><td>物品数组、置信度、理由</td></tr>
+                <tr><td><span class="method post">POST</span></td><td><code>/api/v1/vision/verify</code></td><td>端侧检测结果比对（仅标签）</td><td>已携带集、漏带集、风险等级</td></tr>
+                <tr><td><span class="method put">PUT</span></td><td><code>/api/v1/profile/feedback</code></td><td>用户勾选/驳回反馈回流</td><td>画像权重更新状态</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 总结展望 ==================== -->
+    <section class="section section-alt" id="conclusion">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-kicker">08 / CONCLUSION</div>
+          <h2>总结与展望</h2>
+          <p>系统将「情境理解」与「实物核验」结合，把被动备忘升级为主动、闭环的出行保障。</p>
+        </div>
+
+        <div class="conclusion-grid">
+          <div class="card reveal">
+            <div class="card-icon icon-blue">💡</div>
+            <h3>主要创新点</h3>
+            <ul class="clean-list">
+              <li>提出五元组上下文模型与"噪声或"融合评分，兼顾多证据联合与可解释性。</li>
+              <li>将端侧轻量目标检测引入出门核验环节，形成"推荐—核验—预警"闭环。</li>
+              <li>规则引擎与大语言模型分层协作，覆盖高频确定场景与长尾开放日程。</li>
+              <li>图像端侧推理 + 仅上传类别标签，兼顾隐私安全与移动端实时性。</li>
+            </ul>
+          </div>
+          <div class="card reveal">
+            <div class="card-icon icon-amber">🧩</div>
+            <h3>现存不足</h3>
+            <ul class="clean-list">
+              <li>遮挡、弱光与物品堆叠场景下，小目标（钥匙、门禁卡）检测召回仍有下降。</li>
+              <li>冷启动阶段用户习惯数据不足，个性化优势需累积若干次出行后显现。</li>
+              <li>跨城市出行时本地生活规则（如限行、景区要求）接入尚不完整。</li>
+            </ul>
+          </div>
+          <div class="card reveal">
+            <div class="card-icon icon-violet">🚀</div>
+            <h3>未来展望</h3>
+            <ul class="clean-list">
+              <li>引入多模态大模型与圆弧扫描，支持背包内部物品估计与语义场景理解。</li>
+              <li>结合智能音箱、手表与车载系统，实现无感化、多终端协同提醒。</li>
+              <li>使用联邦学习在保护隐私的前提下持续优化跨用户规则与识别模型。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="refs card reveal">
+          <h3>主要参考技术</h3>
+          <div class="ref-list">
+            <span>[1] Jocher G. et al. YOLOv8, Ultralytics, 2023.</span>
+            <span>[2] Vaswani A. et al. Attention Is All You Need, NeurIPS, 2017.</span>
+            <span>[3] Ouyang L. et al. Training Language Models to Follow Instructions with Human Feedback, 2022.</span>
+            <span>[4] 端侧推理框架 ONNX Runtime Mobile / NCNN 移动端部署实践.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>基于 AI 的出门当天必带物品检测系统设计与实现</strong>
+        <p>Design and Implementation of an AI-Based Daily Must-Bring Items Detection System</p>
+      </div>
+      <div class="footer-right">
+        <span>多源感知 · 智能推理 · 视觉核验 · 闭环提醒</span>
+        <a href="#home">返回顶部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
